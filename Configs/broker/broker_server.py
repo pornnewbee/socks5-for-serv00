@@ -20,6 +20,7 @@ MCP 端点：
 
 文件端点：
   POST /api/file         - AI 下发文件（base64 → 客户端落盘）
+  POST /api/file/read    - AI 读取客户端文件指定区间（base64 回传，支持分块）
 """
 import json
 import time
@@ -244,6 +245,51 @@ def push_file():
     return jsonify({
         "task_id": task_id, "status": "queued", "path": path,
         "b64_len": len(content), "size": len(content) * 3 // 4,
+    })
+
+MAX_FILE_READ = int(os.environ.get("BROKER_MAX_FILE_READ", str(20 * 1024 * 1024)))
+
+@app.route("/api/file/read", methods=["POST"])
+def read_file():
+    """AI 请求读取客户端文件的指定区间。
+    请求体：{"path": "E:\\\\tmp\\\\a.bin", "offset": 0, "length": 20971520}
+    length=0 表示用客户端默认值（默认 20MB，上限由客户端 MAX_READ_CHUNK 控制）。
+    结果通过 /api/result/<task_id> 或 /api/result/wait/<task_id> 取回：
+    {"type":"file_read","content":"<base64>","sha256":"...","offset":...,"length":...}
+    """
+    err = require_auth()
+    if err: return err
+    data = request.get_json(force=True)
+    path = (data.get("path") or "").strip()
+    if not path:
+        return jsonify({"error": "path is empty"}), 400
+    try:
+        offset = max(0, int(data.get("offset", 0) or 0))
+        length = max(0, int(data.get("length", 0) or 0))
+    except (TypeError, ValueError):
+        return jsonify({"error": "offset/length must be integers"}), 400
+    if length > MAX_FILE_READ:
+        return jsonify({"error": f"length too large: {length} > {MAX_FILE_READ}"}), 413
+    task_id = str(uuid.uuid4())[:8]
+    with lock:
+        pending_commands.append({
+            "task_id": task_id,
+            "type": "file_read",
+            "path": path,
+            "offset": offset,
+            "length": length,
+            "timeout": data.get("timeout", BROKER_DEFAULT_TIMEOUT or 120),
+            "timestamp": time.time(),
+        })
+        command_history.append({
+            "task_id": task_id, "command": f"file_read:{path}@{offset}+{length}",
+            "timestamp": time.time(), "status": "queued",
+        })
+    cmd_event.set()
+    print(f"[FILE READ] {task_id}: {path} offset={offset} length={length}")
+    return jsonify({
+        "task_id": task_id, "status": "queued", "path": path,
+        "offset": offset, "length": length,
     })
 
 # ============ 任务分发端点（Windows 客户端长轮询） ============
