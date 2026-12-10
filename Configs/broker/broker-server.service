@@ -1,0 +1,21 @@
+
+[Unit]
+Description=Broker Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/broker_server
+ExecStart=/usr/bin/python3 /opt/broker_server/broker_server.py
+
+Restart=always
+RestartSec=5
+
+# 日志交由 systemd 管理
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
