@@ -6,14 +6,21 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=root
+
+User=broker
+Group=broker
+
 WorkingDirectory=/opt/broker_server
 ExecStart=/usr/bin/python3 /opt/broker_server/broker_server.py
 
 Restart=always
 RestartSec=5
 
-# 日志交由 systemd 管理
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
 StandardOutput=journal
 StandardError=journal
 
