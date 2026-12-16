@@ -1,0 +1,13 @@
+[Unit]
+Description=Client Tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate run --token eyJhIjoiYzk4N2M3NjM4MjdiMDhjM2UxYTg4Zjg0ZWIxOGY0ODUiLCJ0IjoiYjI4ODMxMzYtZTk3OS00ODVmLWJmODctYmFlY2Y4ZTk4NmVmIiwicyI6IllXWmlNamd4WkRVdE5qQTBOQzAwTVRkbExXRXhOMkl0WVRsaU56WTBNemxrT0RaaSJ9
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
