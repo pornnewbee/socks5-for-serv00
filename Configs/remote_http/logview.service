@@ -1,0 +1,16 @@
+[Unit]
+Description=xray access.log HTTP viewer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/logview/logview.py --host 127.0.0.1 --port 8899 --log /var/log/v2ray/access.log
+Restart=always
+RestartSec=3
+User=root
+StandardOutput=append:/var/log/logview.log
+StandardError=append:/var/log/logview.log
+
+[Install]
+WantedBy=multi-user.target
