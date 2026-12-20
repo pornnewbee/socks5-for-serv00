@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
-User=root
+User=runner
 WorkingDirectory=/opt/remote_http
 ExecStart=/usr/bin/python3 /opt/remote_http/remote_http.py
 
