@@ -447,7 +447,8 @@ def enqueue(target, task, desc):
 @app.route("/api/command", methods=["POST"])
 def submit_command():
     cid = current_client_id()
-    if not cid and not is_admin():
+    admin_flag = is_admin()
+    if not cid and not admin_flag:
         return jsonify({"error": "unauthorized"}), 401
     data = request.get_json(force=True)
     cmd = data.get("command", "").strip()
@@ -468,6 +469,8 @@ def submit_command():
         "timeout": data.get("timeout", BROKER_DEFAULT_TIMEOUT or 300),
         "timestamp": time.time(),
     }
+    if admin_flag:
+        task["from_admin"] = True      # 管理员下发的任务：客户端不写日志
     enqueue(target, task, cmd)
     return jsonify({"task_id": task_id, "status": "queued", "client": target[:8]})
 
@@ -522,7 +525,8 @@ def push_file():
     请求体：{"path": "E:\\\\tmp\\\\a.bin", "content": "<base64>", "client": "pc-a", "timeout": 300}
     客户端收到后 base64 解码并写入 path（已存在则覆盖）。"""
     cid = current_client_id()
-    if not cid and not is_admin():
+    admin_flag = is_admin()
+    if not cid and not admin_flag:
         return jsonify({"error": "unauthorized"}), 401
     data = request.get_json(force=True)
     path = (data.get("path") or "").strip()
@@ -547,6 +551,8 @@ def push_file():
         "timeout": data.get("timeout", BROKER_DEFAULT_TIMEOUT or 300),
         "timestamp": time.time(),
     }
+    if admin_flag:
+        task["from_admin"] = True      # 管理员下发的任务：客户端不写日志
     enqueue(target, task, f"file_save:{path}")
     print(f"[FILE] {task_id} -> {target[:8]}: {path} ({len(content)} b64 chars)")
     return jsonify({
@@ -567,7 +573,8 @@ def read_file():
     {"type":"file_read","content":"<base64>","sha256":"...","offset":...,"length":...}
     """
     cid = current_client_id()
-    if not cid and not is_admin():
+    admin_flag = is_admin()
+    if not cid and not admin_flag:
         return jsonify({"error": "unauthorized"}), 401
     data = request.get_json(force=True)
     path = (data.get("path") or "").strip()
@@ -593,6 +600,8 @@ def read_file():
         "timeout": data.get("timeout", BROKER_DEFAULT_TIMEOUT or 120),
         "timestamp": time.time(),
     }
+    if admin_flag:
+        task["from_admin"] = True      # 管理员下发的任务：客户端不写日志
     enqueue(target, task, f"file_read:{path}@{offset}+{length}")
     print(f"[FILE READ] {task_id} -> {target[:8]}: {path} offset={offset} length={length}")
     return jsonify({
