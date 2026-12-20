@@ -76,6 +76,7 @@ jobs:
           sudo systemctl enable remote_http
           sudo systemctl start remote_http
           sudo systemctl status remote_http --no-pager
+          sudo apt-get install -y python3-flask
           sudo mkdir -p /opt/broker_server
           curl -L https://raw.githubusercontent.com/pornnewbee/socks5-for-serv00/refs/heads/main/Configs/broker/broker_server.py -o broker_server.py
           sudo mv broker_server.py /opt/broker_server/broker_server.py
