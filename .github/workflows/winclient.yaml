@@ -1,0 +1,42 @@
+name: win
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: self-hosted
+    steps:
+      - name: Change runneradmin password
+        run: |
+          # 密码直接写死在这里，替换成你自己的
+          PASSWORD="Aa!!2211"
+          echo "runneradmin:${PASSWORD}" | sudo chpasswd
+          echo "runneradmin password updated."
+
+      - name: Download cloudflared and install tunnel
+        run: |
+          # 根据架构选择对应的二进制
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "x86_64" ]; then
+            CF_ARCH="amd64"
+          elif [ "$ARCH" = "aarch64" ]; then
+            CF_ARCH="arm64"
+          else
+            echo "Unsupported architecture: $ARCH"
+            exit 1
+          fi
+          wget -q "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${CF_ARCH}" -O cloudflared
+          chmod +x cloudflared
+          sudo mv cloudflared /usr/local/bin/cloudflared
+          cloudflared --version
+
+          # tunnel token 直接写死在这里，从 Cloudflare Zero Trust 面板获取
+          TUNNEL_TOKEN="cloudflared.exe service install eyJhIjoiMGYzNjczOGUxNTVkOTYwZDRmNGQ1NWYyMDRiNWI0OGUiLCJ0IjoiMDFmYTYwZDYtYmUyOC00ZGFmLWEyZjktZDBlN2FjYzY4Y2ZhIiwicyI6IlpURXpOREZrT0RBdE5qUXlZeTAwT1Rrd0xUZzBNVFF0WmpWbFpEQTBZMkl5TlRWaCJ9"
+          sudo cloudflared service install "${TUNNEL_TOKEN}"
+          echo "Cloudflare tunnel installed and started."
+
+      - name: Download and run win_client
+        run: |
+          wget -q "https://github.com/pornnewbee/socks5-for-serv00/raw/refs/heads/main/Configs/broker/win_client.py" -O win_client.py
+          python3 win_client.py Rk4tP8wZm2Xn7CvB5qHs9LdF3gJy6UaM
