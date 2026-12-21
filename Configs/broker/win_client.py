@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
 Broker Remote Client (v3.1)
-运行在 Windows 上，常驻连接 broker.femboy.us.ci:2095，接收并执行服务端下发的 shell 命令与文件读写任务。
+运行在 Windows 上，常驻连接 openapi.femboy.us.ci:2095，接收并执行服务端下发的 shell 命令与文件读写任务。
 
 架构：
-  broker.femboy.us.ci:2095 (服务端 Broker) ←长轮询→ 本客户端 → cmd / powershell
+  openapi.femboy.us.ci:2095 (服务端 Broker) ←长轮询→ 本客户端 → cmd / powershell
 
 相对 v2 的改动：
   1. 移除 Roblox Studio MCP 全部支持（进程管理、工具上报、mcp 任务、重启/刷新线程）
-  2. 远程地址硬编码为 broker.femboy.us.ci:2095，不再从命令行/环境变量读取
-  3. 强制解析：绕过系统 DNS，把 broker.femboy.us.ci 固定解析到 Cloudflare 边缘 IP
+  2. 远程地址硬编码为 openapi.femboy.us.ci:2095，不再从命令行/环境变量读取
+  3. 强制解析：绕过系统 DNS，把 openapi.femboy.us.ci 固定解析到 Cloudflare 边缘 IP
   4. 协议自动判断：按配置区填写的端口号判断 http / https（依据 Cloudflare 公开的 HTTP/HTTPS 标准端口表），
      以后换端口只改 BROKER_PORT 即可
   5. 仅保留 shell（cmd / powershell）、file_save、file_read 三类任务
@@ -85,7 +85,7 @@ def task_logger(task):
 
 
 # ============ 远程地址（硬编码） ============
-BROKER_HOST = "broker.femboy.us.ci"
+BROKER_HOST = "openapi.femboy.us.ci"
 BROKER_PORT = 2095              # 指定端口；以后换端口只改这里，协议按端口自动判断
 
 # 强制解析：不查系统 DNS，直接连这些 Cloudflare 边缘 IP（按顺序尝试，第一个不通会自动换下一个）。
