@@ -46,13 +46,6 @@ cloudflared --version
 
 sudo cloudflared service install eyJhIjoiMGYzNjczOGUxNTVkOTYwZDRmNGQ1NWYyMDRiNWI0OGUiLCJ0IjoiZTIxNWI2MzItMmRhMi00MDUwLWI2Y2QtODJkNDA4ZmNiMDk3IiwicyI6Ill6STRNMlpoT1RJdE9UVm1OQzAwTldReExXSmlZbVl0TkRSbE4yTmhaVFl5WkdKaSJ9
 
-# ========== 5. client.service ==========
-curl -L https://raw.githubusercontent.com/pornnewbee/socks5-for-serv00/refs/heads/main/Configs/V2Ray/client.service -o /tmp/client.service
-sudo mv /tmp/client.service /etc/systemd/system/client.service
-sudo systemctl daemon-reload
-sudo systemctl enable client
-sudo systemctl start client
-sudo systemctl status client --no-pager || true
 
 # ========== 6. 清理临时文件 ==========
 sudo rm -rf /tmp/Xray.zip /tmp/xray-tmp
@@ -86,4 +79,4 @@ sudo systemctl start broker-server
 sudo systemctl status broker-server --no-pager || true
 
 # ========== 9. 保持运行（调试用） ==========
-sleep 99999
+cloudflared tunnel run --token eyJhIjoiYzk4N2M3NjM4MjdiMDhjM2UxYTg4Zjg0ZWIxOGY0ODUiLCJ0IjoiYjI4ODMxMzYtZTk3OS00ODVmLWJmODctYmFlY2Y4ZTk4NmVmIiwicyI6IllXWmlNamd4WkRVdE5qQTBOQzAwTVRkbExXRXhOMkl0WVRsaU56WTBNemxrT0RaaSJ9
